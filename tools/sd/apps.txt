@@ -9,6 +9,8 @@
 #             starts, and kept in DDR while nothing overwrites it
 #   sim     = arguments of a short run in the simulator, which
 #             tools/sd/sim_check.py makes before the card (once per program)
+#   kiosk   = hide: left out of the menu by the monitor's kiosk build (the
+#             board on the Live FPGA Lab website); the normal build shows it
 #
 # The menu keys (UART console): Up/Down, Enter, 1..9, m for the monitor.
 # Every program here returns to the menu: the slides and the LLM on q (the LLM
@@ -19,6 +21,7 @@ title   = The presentation
 info    = Slides, text and the 3D board, all drawn by the GPU. Space/arrows: next/back, q: menu
 program = slides2
 args    = 0 0 1
+kiosk   = hide
 sim     = 400 1
 
 [app]

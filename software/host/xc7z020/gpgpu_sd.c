@@ -37,6 +37,7 @@ typedef struct {
     char args[SD_TEXT];
     char data[SD_NAME];  /* "" for none */
     u32 data_address;
+    int kiosk_hide;              /* kiosk = hide: left out of the kiosk build's menu */
 } sd_app_t;
 
 static FATFS fs;
@@ -103,6 +104,7 @@ static u32 sample(u32 address, u32 bytes)
  *   elf   = llm.elf
  *   args  = 256 - 0 - 0 1
  *   data  = smollm2.bin @ 0x08000000
+ *   kiosk = hide                (not in the kiosk build's menu)
  */
 static int read_manifest(void)
 {
@@ -167,6 +169,11 @@ static int read_manifest(void)
             *at = '\0';
             copy(app->data, strip(value), sizeof app->data);
             app->data_address = (u32)strtoul(strip(at + 1), NULL, 0);
+        } else if (strcmp(key, "kiosk") == 0) {
+            if (strcmp(value, "hide") == 0)
+                app->kiosk_hide = 1;
+            else
+                xil_printf("SD: apps.txt line %u: kiosk = hide is the only value\r\n", number);
         } else {
             xil_printf("SD: apps.txt line %u: unknown key %s\r\n", number, key);
         }
@@ -177,6 +184,10 @@ static int read_manifest(void)
     for (u32 i = 0; i < app_count; i++) {
         if (apps[i].elf[0] == '\0') {
             xil_printf("SD: apps.txt: a program without elf = is left out\r\n");
+            continue;
+        }
+        if (GPGPU_SD_KIOSK && apps[i].kiosk_hide) {
+            xil_printf("SD: kiosk: %s is hidden\r\n", apps[i].title[0] ? apps[i].title : apps[i].elf);
             continue;
         }
         if (apps[i].title[0] == '\0')

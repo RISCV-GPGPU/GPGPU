@@ -44,6 +44,7 @@ class App:
     program: str = ""
     args: str = ""
     sim: str = ""         # arguments of a short run in the simulator (sim_check.py); not on the card
+    kiosk: str = ""       # "hide": the monitor's kiosk build leaves it out of the menu
     data: Path | None = None
     data_address: int = 0
     line: int = 0
@@ -65,6 +66,10 @@ def parse_manifest(path: Path) -> list[App]:
         app = apps[-1]
         if key in ("title", "info", "program", "args", "sim"):
             setattr(app, key, value)
+        elif key == "kiosk":
+            if value != "hide":
+                sys.exit(f"{path}:{number}: kiosk = hide is the only value")
+            app.kiosk = value
         elif key == "data":
             if "@" not in value:
                 sys.exit(f"{path}:{number}: data = <file> @ <address>")
@@ -204,6 +209,8 @@ def main() -> None:
                   f"args  = {app.args}"]
         if app.data is not None:
             lines.append(f"data  = {data_names[app.data]} @ 0x{app.data_address:08x}")
+        if app.kiosk:
+            lines.append(f"kiosk = {app.kiosk}")
         lines.append("")
     (out / "APPS.TXT").write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
