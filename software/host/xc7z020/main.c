@@ -266,8 +266,9 @@ int main(void) {
     gpgpu_print_status();
     gpgpu_display_start(gpgpu_display_shown());
     /* With a card that has apps.txt, the menu starts at once: the board needs
-     * no PC. The menu's `m` key, or a failure, leaves it for this console. */
-    if (gpgpu_sd_init() > 0)
+     * no PC. The menu's `m` key, or a failure, leaves it for this console.
+     * The kiosk build stays in the menu for good (gpgpu_sd.h). */
+    if (GPGPU_SD_KIOSK || gpgpu_sd_init() > 0)
         gpgpu_sd_menu();
     print_help();
 

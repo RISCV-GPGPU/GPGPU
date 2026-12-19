@@ -400,6 +400,8 @@ static int run_menu(void)
     argv[argc++] = "menu";
     argv[argc++] = selection;
     argv[argc++] = status;
+    if (GPGPU_SD_KIOSK)
+        argv[argc++] = "kiosk";
     for (u32 i = 0; i < app_count && argc < GPGPU_BOOT_MAX_ARGS; i++) {
         snprintf(strings[i], sizeof strings[i], "%s|%s", apps[i].title, apps[i].info);
         argv[argc++] = strings[i];
@@ -407,19 +409,37 @@ static int run_menu(void)
     return gpgpu_loader_run_argv(argc, argv);
 }
 
+/* The kiosk build waits and reads the card again instead of giving up. */
+static void kiosk_retry(const char *why)
+{
+    xil_printf("SD: kiosk: %s; trying again in 2 s\r\n", why);
+    for (u32 start = time_ms(); time_ms() - start < 2000U;)
+        ;
+    gpgpu_sd_init();
+}
+
 void gpgpu_sd_menu(void)
 {
-    if (app_count == 0U && gpgpu_sd_init() <= 0) {
-        xil_printf("SD: nothing to run\r\n");
-        return;
+    while (app_count == 0U && gpgpu_sd_init() <= 0) {
+        if (!GPGPU_SD_KIOSK) {
+            xil_printf("SD: nothing to run\r\n");
+            return;
+        }
+        kiosk_retry("nothing to run");
     }
     for (;;) {
         int choice = run_menu();
         if (choice == GPGPU_SD_MENU_MONITOR) {
+            if (GPGPU_SD_KIOSK)
+                continue;
             xil_printf("SD: menu left for the monitor; `menu` returns to it\r\n");
             return;
         }
         if (choice < (int)GPGPU_SD_MENU_RUN || choice >= (int)(GPGPU_SD_MENU_RUN + app_count)) {
+            if (GPGPU_SD_KIOSK) {
+                kiosk_retry("the menu failed");
+                continue;
+            }
             xil_printf("SD: the menu failed (status %d); `menu` starts it again\r\n", choice);
             return;
         }

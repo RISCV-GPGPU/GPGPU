@@ -18,6 +18,14 @@
 
 #include "xil_types.h"
 
+/* The kiosk build, for a board that strangers drive from a web page: build the
+ * monitor with -DGPGPU_SD_KIOSK=1. The menu then never leaves for the UART
+ * console: menu.elf is told to ignore `m`, a menu that fails or a missing card
+ * is retried, and main() never reaches the command prompt. */
+#ifndef GPGPU_SD_KIOSK
+#define GPGPU_SD_KIOSK 0
+#endif
+
 /* The menu's exit statuses. */
 #define GPGPU_SD_MENU_MONITOR 99   /* leave the menu for the UART monitor */
 #define GPGPU_SD_MENU_RUN     100  /* 100 + n: run program n of the manifest */
@@ -34,7 +42,7 @@ void gpgpu_sd_list(void);
 int gpgpu_sd_run(u32 n);
 
 /* Run menu.elf, then the program it returns, then the menu again, until the
- * menu returns GPGPU_SD_MENU_MONITOR or fails. */
+ * menu returns GPGPU_SD_MENU_MONITOR or fails. The kiosk build never returns. */
 void gpgpu_sd_menu(void);
 
 #endif /* GPGPU_SD_H */

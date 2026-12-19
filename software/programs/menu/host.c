@@ -32,6 +32,9 @@
 #define EXIT_MONITOR 99
 #define EXIT_RUN     100
 
+/* "kiosk" from the monitor's kiosk build: no way out to the UART console. */
+static int kiosk;
+
 /* Colors: the project's yellow on near-black. */
 #define C_BG_TOP     0x0E0E12u
 #define C_BG_BOTTOM  0x1B1B24u
@@ -133,11 +136,12 @@ static void layout(int selected, int first, unsigned int bar_y, unsigned int fra
         text(BAR_X0 + BAR_W - 48u, ITEM_TOP + VISIBLE * ITEM_STEP - 4u, 0u, "more", C_DIM, C_DIM);
 
     char footer[120];
+    const char *monitor = kiosk ? "" : "   m monitor";
     if (status != 0)
-        snprintf(footer, sizeof footer, "Up/Down choose   Enter run   m monitor        (the last program returned %d)",
-                 status);
+        snprintf(footer, sizeof footer, "Up/Down choose   Enter run%s        (the last program returned %d)",
+                 monitor, status);
     else
-        snprintf(footer, sizeof footer, "Up/Down choose   Enter run   m monitor");
+        snprintf(footer, sizeof footer, "Up/Down choose   Enter run%s", monitor);
     text(~0u, MENU_H - 40u, 0u, footer, (frame / 30u) & 1u ? C_DIM : lerp_color(C_DIM, C_TEXT, 1, 2), C_DIM);
 }
 
@@ -217,6 +221,8 @@ int gpgpu_main(int argc, char **argv)
             selected = atoi(argv[i] + 4);
         } else if (strncmp(argv[i], "status=", 7) == 0) {
             status = atoi(argv[i] + 7);
+        } else if (strcmp(argv[i], "kiosk") == 0) {
+            kiosk = 1;
         } else if (strncmp(argv[i], "auto=", 5) == 0) {
             auto_frames = (unsigned int)strtoul(argv[i] + 5, NULL, 0);
         } else if (items < MAX_ITEMS) {
@@ -238,7 +244,7 @@ int gpgpu_main(int argc, char **argv)
         selected = 0;
 
     GPGPU_CHECK(gpgpu_get_properties(&menu_props_));
-    gpgpu_printf("menu: %d programs; keys: up/down, Enter, 1..9, m for the monitor\n", items);
+    gpgpu_printf("menu: %d programs; keys: up/down, Enter, 1..9%s\n", items, kiosk ? "" : ", m for the monitor");
     for (int i = 0; i < items; i++)
         gpgpu_printf("  %d  %s\n", i + 1, titles[i]);
 
@@ -255,7 +261,7 @@ int gpgpu_main(int argc, char **argv)
             selected--;
         if (key == KEY_DOWN && selected < items - 1)
             selected++;
-        if (key == KEY_MONITOR) {
+        if (key == KEY_MONITOR && !kiosk) {
             gpgpu_printf("menu: to the monitor\n");
             return EXIT_MONITOR;
         }
