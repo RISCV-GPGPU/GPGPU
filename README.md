@@ -63,3 +63,24 @@ These folders come from others, and keep their own licenses:
 | --- | --- | --- |
 | `hardware/rtl/rgb2dvi/` | [Digilent vivado-library](https://github.com/Digilent/vivado-library): the RGB to DVI encoder of the HDMI output | MIT (`License.txt`); the sources' headers say BSD 3-clause |
 | `hardware/rtl/tmds_v1_0/` | [Digilent vivado-library](https://github.com/Digilent/vivado-library) | As `rgb2dvi` |
+
+## License
+
+Copyright (c) 2026 Ioannis Iason Nikas, Dimitrios Tsiantos,
+Panagiotis Nikolaos Tsogkas
+
+Except for the third-party code listed above, this source describes Open
+Hardware and is licensed under the CERN-OHL-S v2.
+
+You may redistribute and modify this source and make products using it
+under the terms of the CERN-OHL-S v2 (see the LICENSE file).
+
+This source is distributed WITHOUT ANY EXPRESS OR IMPLIED WARRANTY,
+INCLUDING OF MERCHANTABILITY, SATISFACTORY QUALITY AND FITNESS FOR A
+PARTICULAR PURPOSE. Please see the CERN-OHL-S v2 for applicable conditions.
+
+Source Location: https://github.com/RISCV-GPGPU/GPGPU
+
+As per CERN-OHL-S v2 section 4, should you produce hardware based on this
+source, you must maintain the Source Location visible on the external case
+of the product or on its packaging or documentation.
